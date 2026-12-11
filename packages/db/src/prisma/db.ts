@@ -6,7 +6,15 @@ import contractJson from './contract.json' with { type: 'json' };
 
 export const contract = contractFromJson<Contract>(contractJson);
 
-export const db = postgres({
-  contract,
-  url: process.env['DATABASE_URL']!,
-});
+export function createDB (){
+   return postgres({
+      contract,
+      url: process.env['DATABASE_URL']!,
+})};
+
+
+const globalForDb = globalThis as unknown as {prisma ? : ReturnType< typeof createDB>}
+
+export const prisma = globalForDb.prisma ?? createDB()
+
+if(process.env.NODE_ENV != "production") globalForDb.prisma = prisma
