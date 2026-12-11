@@ -1,42 +1,92 @@
-
-
-enum AUTH_PROVIDER{
+// use prisma-8
+enum AUTH_PROVIDER {
   GOOGLE
 }
-model User{
-  id          String      @id @default(uuid())
-  name        String
-  email       String  @unique
-  provider    AUTH_PROVIDER
-  avatar      String
-  accounts    Account[]
-  sessions    Session[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt 
+
+model User {
+  id        String        @id @onCreate(uuid())
+  name      String
+  email     String        @unique
+  provider  AUTH_PROVIDER
+  avatar    String
+  accounts  Account[]
+  sessions  Session[]
+  socialConnectsions    SocialConnection[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @onCreate(now()) @onUpdate(now())
 }
 
-model Account{
-  id                        String    @id @default(uuid())
-  userId                    String
-  type                      String
-  provider                  String
-  providerAccountId         String
-  refresh_token             String? 
-  access_token              String?
-  expires_at                Int?
-  token_types               String?
-  scope                     String?
-  id_token                  String
-  session_state             String
+model Account {
+  id                String  @id @onCreate(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_types       String?
+  scope             String?
+  id_token          String
+  session_state     String
 
-  user                      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([provider, providerAccountId])
 }
 
-model Session{
-  id                  String    @id @default(uuid())
-  session_token       String    @unique
-  userId              String 
-  expires             DateTime
-  user                User @relation(fields: [userId], references: [id], onDelete: Cascade)
+model Session {
+  id            String   @id @onCreate(uuid())
+  session_token String   @unique
+  userId        String
+  expires       DateTime
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum PLATFORM {
+  INSTAGRAM
+  FACEBOOK
+  X
+  YOUTUBE
+}
+
+enum CONNECTION_STATUS {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+model SocialConnection {
+  id                String   @id @onCreate(uuid())
+  userId            String
+  platform          PLATFORM
+  platformAccountId String
+  username          String?
+  displayName       String?
+  avatarUrl         String?
+
+  accessTokenEnc  String // encrypted
+  refreshTokenEnc String?
+  scopes          String
+  expiresAt       DateTime?
+
+  status          CONNECTION_STATUS @default(ACTIVE)
+  metadata        Json?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @onCreate(now()) @onUpdate(now())
+  
+  user            User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform, platformAccountId])
+
+  @@index([userId])
 }
