@@ -1,12 +1,7 @@
-import { initTRPC } from "@trpc/server"
+import { initTRPC, TRPCError } from "@trpc/server"
 import { prisma } from "@repo/db"
+import { createTRPCContext } from "./trpc";
 
-export const createTRPCContext = async (opts:{headers : Headers})=>{
-    return {
-        userId : "",
-        prisma
-    };
-}
 
 const t = initTRPC.context<Awaited<ReturnType<typeof createTRPCContext>>>()
     .create({
@@ -16,7 +11,17 @@ const t = initTRPC.context<Awaited<ReturnType<typeof createTRPCContext>>>()
         // transformer: superjson,
     });
 
-// Base router and procedure helpers
+
+export const protectedProcedure = t.procedure.use(({ctx, next})=>{
+    if(!ctx.userId) throw new TRPCError({code : "UNAUTHORIZED"})
+    return next({
+        ctx :{
+            ...ctx,
+            userId : ctx.userId!
+        }
+    })
+})
+    
 export const createTRPCRouter = t.router;
 export const createCallerFactory = t.createCallerFactory;
 export const baseProcedure = t.procedure
