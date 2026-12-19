@@ -90,8 +90,15 @@ export const user = createTRPCRouter({
         }
     }),
     getProfile: protectedProcedure.query(({ ctx }) => {
-    return ctx.prisma.orm.public.User.where({
-        id : ctx.userId
-    }).first()
-}),   
+        return ctx.prisma.orm.public.User.where({
+            id : ctx.userId
+        }).first()
+    }),   
+    logoutWithGoogle : baseProcedure.mutation(async() =>{
+        const cookieStore = await cookies()
+        cookieStore.delete("session")
+        return {
+            success : true
+        }
+    })
 })

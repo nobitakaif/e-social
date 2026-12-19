@@ -3,15 +3,16 @@ import { Button } from "@/components/ui/button";
 import { useTRPC } from "@/src/trpc/client";
 import {GoogleOAuthProvider, GoogleLogin, type CredentialResponse} from "@react-oauth/google"
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 const GoogleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!
-console.log("GoogleClientId", GoogleClientId)
+
 export default function AuthPage(){
+    const router = useRouter()
     const trpc = useTRPC()    
     const googleHandle = useMutation(trpc.user.signInWithGoogle.mutationOptions({
         onSuccess(data){
-            console.log("data -->", data)
-            return data.id
+            router.push("/")
         }
     }))
     return <div className="h-screen w-full flex justify-center items-center">
@@ -24,7 +25,7 @@ export default function AuthPage(){
                     
                 }} onError={() =>{
                     console.log("something went wrong!")
-                }}>
+                }} >
 
                 </GoogleLogin>
             </GoogleOAuthProvider>
